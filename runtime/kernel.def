@@ -1,0 +1,15 @@
+LIBRARY KERNEL32.dll
+EXPORTS
+LoadLibraryExW@12
+GetProcAddress@8
+CreateFileA@28
+ReadFile@20
+CloseHandle@4
+OutputDebugStringA@4
+GetTickCount@0
+VirtualProtect@16
+VirtualQuery@12
+FlushInstructionCache@12
+GetCurrentProcess@0
+LoadLibraryA@4
+GetSystemWow64DirectoryW@8
