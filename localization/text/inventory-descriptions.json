@@ -1,0 +1,497 @@
+[
+  {
+    "chinese_lines": "军用匕首 / 紧急时能派上用场。",
+    "item_id": "01",
+    "source_sha256": "48defae2e67840b7b790195c6b11f7508cfac1ffb6055ad24ac63afec84ed9c3"
+  },
+  {
+    "chinese_lines": "H&K VP70 / 使用9mm帕拉贝鲁姆弹 / 德国H&K公司的大型手枪",
+    "item_id": "02",
+    "source_sha256": "e93e0033632026e751c5ec83bd9cfa76a57b36fcd700fffd21a39aa184efe8ea"
+  },
+  {
+    "chinese_lines": "勃朗宁HP / 使用9mm帕拉贝鲁姆弹 / 比利时FN公司造的大型手枪",
+    "item_id": "03",
+    "source_sha256": "c771ee4ce15d63c8cdb2f7796038216ad515262fc74a3d60f5a653c4fe67af4f"
+  },
+  {
+    "chinese_lines": "H&K VP70连发型 / 装有枪托的 / VP70，可三发连射。",
+    "item_id": "04",
+    "source_sha256": "9ad01ddd1eb3cc083c544440b0523a9580974bac0a25361e1872209a2ae2bf1e"
+  },
+  {
+    "chinese_lines": "沙漠之鹰.50 A.E. / 以色列军用大型手枪， / 使用威力强劲的 / .50 A.E.弹。 / 由以色列IMI公司 / 开发。",
+    "item_id": "05",
+    "source_sha256": "8e83b8348541795fdaf0423121b29b6842cab90dd479911886ae30bf70f796e7"
+  },
+  {
+    "chinese_lines": "沙漠之鹰.50 A.E. / 10英寸改装型。 / 改装了原版枪管， / 发射.50 A.E.弹 / 时威力更强。 / （配木制握把）",
+    "item_id": "06",
+    "source_sha256": "2e39aa3c315cf37208f50f7c9e6da48f2e3486963f3e80e73ce9018a656c7860"
+  },
+  {
+    "chinese_lines": "雷明顿M1100-P / 可使用12号 / 霰弹。 / 与原版M1100相比， / 这一款枪管更短， / 整体更小巧。",
+    "item_id": "07",
+    "source_sha256": "5f1e92dd773d748f29a69b2431839f6df99530f83a070db6185877583b5d18ba"
+  },
+  {
+    "chinese_lines": "雷明顿M1100 / 全尺寸 / 半自动型。 / 枪管较长，弹丸更集中， / 因此威力不小。",
+    "item_id": "08",
+    "source_sha256": "1d2e1dbc8290847fd98752ed0e94830ca503b83b7d034b06e390ba64cc4cca00"
+  },
+  {
+    "chinese_lines": "M79榴弹发射器 / 可使用多种弹药， / 为美国制造。 / 枪托截短了， / 所以后坐力较大。",
+    "item_id": "09",
+    "source_sha256": "f0b5857bdc26c0ebef4d4ca91ad03674edb9e4a54bbb4a35a2a1b1bee1859835"
+  },
+  {
+    "chinese_lines": "M79榴弹发射器 / 可使用多种弹药， / 为美国制造。 / 枪托截短了， / 所以后坐力较大。",
+    "item_id": "0a",
+    "source_sha256": "f0b5857bdc26c0ebef4d4ca91ad03674edb9e4a54bbb4a35a2a1b1bee1859835"
+  },
+  {
+    "chinese_lines": "M79榴弹发射器 / 可使用多种弹药， / 为美国制造。 / 枪托截短了， / 所以后坐力较大。",
+    "item_id": "0b",
+    "source_sha256": "f0b5857bdc26c0ebef4d4ca91ad03674edb9e4a54bbb4a35a2a1b1bee1859835"
+  },
+  {
+    "chinese_lines": "威力强劲的弩， / 主要用于狩猎。",
+    "item_id": "0c",
+    "source_sha256": "c15acfb1cb415e340d876be75d33b458b3d03c1fae8422778571006f6524da76"
+  },
+  {
+    "chinese_lines": "柯尔特S.A.A. / 炮兵型， / 是牛仔用过的手枪。 / 可以快速拔枪。",
+    "item_id": "0d",
+    "source_sha256": "71138817f66505c8ccfab6ddbe3fdd44155d4bcf1142e42d431054644255ebe6"
+  },
+  {
+    "chinese_lines": "驱赶实验动物的 / 高压电击枪，使用电击弹。 / 专为对付实验动物开发， / 射程约3米。",
+    "item_id": "0e",
+    "source_sha256": "2293bf39bf359fd5c6a19a571bf701f9cc64affd167821046a4d1421932d1214"
+  },
+  {
+    "chinese_lines": "使用.380弹。 / 军械装备公司出品， / 型号为MAC11。",
+    "item_id": "0f",
+    "source_sha256": "406bca431b24a2bd9d20e888e2aafa662ad25408e3f3429615662015239e2167"
+  },
+  {
+    "chinese_lines": "化学燃料火焰喷射器， / 由保护伞公司开发， / 使用小型燃料罐。",
+    "item_id": "10",
+    "source_sha256": "93b8e1250ce9404d62b153ccad197f8fd1dfbc90374006ec0343851691c47ded"
+  },
+  {
+    "chinese_lines": "这是火箭发射器， / 俗称巴祖卡。 / 不管遇到什么家伙， / 应该都能一击解决。",
+    "item_id": "11",
+    "source_sha256": "15dc729b8b6edd4d002ee6ca2a8c81e834b26a327804f862d81ad88eb6ae8af9"
+  },
+  {
+    "chinese_lines": "扣一次扳机就能 / 射出大量子弹。 / 有了它，什么家伙 / 都能打倒吧。",
+    "item_id": "12",
+    "source_sha256": "c163ef112c3759f71708db99ba0e945ede3ae1b2a046c9dea30c52cdb28c6037"
+  },
+  {
+    "chinese_lines": "贝雷塔M92FS / 自动手枪， / 「千里挑一」。",
+    "item_id": "13",
+    "source_sha256": "2dd03057ec3c636d073295dc5994be6d41ff6696324afacc5f1b9b554af510bf"
+  },
+  {
+    "chinese_lines": "9×19帕拉贝鲁姆弹 / 适用于H&K VP70 / 或勃朗宁HP。",
+    "item_id": "14",
+    "source_sha256": "14663d87c72db875e38f029864ab9a24c9b106fd42f3f3ec989054b6732d5aac"
+  },
+  {
+    "chinese_lines": "霰弹， / 供雷明顿M1100 / 系列使用。",
+    "item_id": "15",
+    "source_sha256": "3dd3b36acab7a5d5f733286170d72b38da7ebc96494da4271deb6d49426ffc84"
+  },
+  {
+    "chinese_lines": ".50 A.E.弹， / 供沙漠之鹰使用， / 威力很强。",
+    "item_id": "16",
+    "source_sha256": "4f20b1dfd9a9ad6e4847fc23396f59b6196b4aaafbb02bebe243ed6b419252b2"
+  },
+  {
+    "chinese_lines": "化学燃料， / 供火焰喷射器使用。",
+    "item_id": "17",
+    "source_sha256": "762c5a79e8bed5c478c32043d15767f8d12578da75ee5638082a08156e008538"
+  },
+  {
+    "chinese_lines": "散射型榴弹， / 供M79榴弹发射器 / 使用。",
+    "item_id": "18",
+    "source_sha256": "b7dc6626a7ef066d5ca41158d4f197ec4d477167128a9e3b7b0f0d5bcda1bbf1"
+  },
+  {
+    "chinese_lines": "火焰榴弹， / 供M79榴弹发射器 / 使用。",
+    "item_id": "19",
+    "source_sha256": "1afd752a08a4023fbf1ca14c4ffa3d3cf3584ea432790cfb085736ae56824795"
+  },
+  {
+    "chinese_lines": "硫酸榴弹， / 供M79榴弹发射器 / 使用。",
+    "item_id": "1a",
+    "source_sha256": "274b622137978820d0048dad612a27ffc0854bfeaf3a39bb1f924106cf1533a8"
+  },
+  {
+    "chinese_lines": ".380弹， / 装在英格拉姆M11弹匣中。",
+    "item_id": "1b",
+    "source_sha256": "122b07a2355eae9fc8416e32f046bd826b8a463df4e4f48a6fac9d7e22b52189"
+  },
+  {
+    "chinese_lines": "电击枪专用弹， / 内有能够放电的 / 小型针。",
+    "item_id": "1c",
+    "source_sha256": "58cf1c69bd20dd73067180b02ba19d0a62d9eee244e2677fe2685b2475223030"
+  },
+  {
+    "chinese_lines": "供弩使用的 / 小型铁制弩箭。",
+    "item_id": "1d",
+    "source_sha256": "da9ad0cf7204ba7883313a7a49f418cc89ad15880f8f241421bf6a6d0652f330"
+  },
+  {
+    "chinese_lines": "在打字机上使用， / 就能记录行动。",
+    "item_id": "1e",
+    "source_sha256": "c29adc65ce8d068322606765db30839722f84f4688a5ac4fe2a6aff810c5d00b"
+  },
+  {
+    "chinese_lines": "能打开简单的锁。",
+    "item_id": "1f",
+    "source_sha256": "125a5a755b87744d0e26f3532a77d1fbda89ee327dac6cd16628597d280c4e60"
+  },
+  {
+    "chinese_lines": "像是手枪的零件。",
+    "item_id": "20",
+    "source_sha256": "d54f583746448d7022c6539cd940971797989bc709a3f97ba76432b57122f383"
+  },
+  {
+    "chinese_lines": "像是麦格农的零件。",
+    "item_id": "21",
+    "source_sha256": "e83ec8aa85b12d9699ae7042e71b5c80979e3d02257ef2456cd4db38ae5764d1"
+  },
+  {
+    "chinese_lines": "像是霰弹枪的零件。",
+    "item_id": "22",
+    "source_sha256": "26ca4921bbea7c4e149dbe34615768059588251a7fbe6d2022eedd3d3d22b5cc"
+  },
+  {
+    "chinese_lines": "能完全恢复体力的 / 急救喷雾。",
+    "item_id": "23",
+    "source_sha256": "c413c99f093deda72a1982ed76fe24f33e3a8a49ab64fbe3028a62759ab15fec"
+  },
+  {
+    "chinese_lines": "会引发剧烈爆炸的 / 抗病毒弹。 / 再厉害的病毒， / 也会被彻底烧尽吧。",
+    "item_id": "24",
+    "source_sha256": "c7a416a7528212665e581f2129df967c02debd09b2c2c044414a306f68153a1c"
+  },
+  {
+    "chinese_lines": "这种药剂能把榴弹 / 转换成硫酸弹。",
+    "item_id": "25",
+    "source_sha256": "256b91bffc4f2b9e78119ea81a06da79097f934e39fae04334a5daa241b50a08"
+  },
+  {
+    "chinese_lines": "生长在浣熊市一带的 / 一种稀有药草。",
+    "item_id": "26",
+    "source_sha256": "3e050f1c32a29879160f3521aa4ce06ae80d9d1d0654b85348d600e4ed5e2537"
+  },
+  {
+    "chinese_lines": "生长在浣熊市一带的 / 一种稀有药草。",
+    "item_id": "27",
+    "source_sha256": "3e050f1c32a29879160f3521aa4ce06ae80d9d1d0654b85348d600e4ed5e2537"
+  },
+  {
+    "chinese_lines": "生长在浣熊市一带的 / 一种稀有药草。",
+    "item_id": "28",
+    "source_sha256": "3e050f1c32a29879160f3521aa4ce06ae80d9d1d0654b85348d600e4ed5e2537"
+  },
+  {
+    "chinese_lines": "由两株绿色药草 / 混合而成。",
+    "item_id": "29",
+    "source_sha256": "5177a8344f6b8761a7f7d514501731482d121dfbcfae0331eb97860c0be31932"
+  },
+  {
+    "chinese_lines": "由绿色药草和红色药草 / 混合而成。",
+    "item_id": "2a",
+    "source_sha256": "bda8646e0304ebe7f6b9a67b406d911f64b6bff91b923325ba9f25c6634f93d6"
+  },
+  {
+    "chinese_lines": "由绿色药草和蓝色药草 / 混合而成。",
+    "item_id": "2b",
+    "source_sha256": "0481ae87437b576d5608452a5b4b8a0d74ae43e81c2ee6db40847219a19b9dae"
+  },
+  {
+    "chinese_lines": "由三株绿色药草 / 混合而成。",
+    "item_id": "2c",
+    "source_sha256": "bcd91996bc948e0cdc54c2aaf60d252c8598347cde0ec2bd16e5b727c693dda8"
+  },
+  {
+    "chinese_lines": "由两株绿色药草和 / 一株蓝色药草混合而成。",
+    "item_id": "2d",
+    "source_sha256": "1afacb43d55f26dbc64a05d5ab9dc314d030d4e2326ed38e2170b576e430e4b2"
+  },
+  {
+    "chinese_lines": "由绿、蓝、红三种 / 药草混合而成。",
+    "item_id": "2e",
+    "source_sha256": "fee3d638fa9843f74d856729377c4e3a29f17ab2e49799efde1f5e1a286990d4"
+  },
+  {
+    "chinese_lines": "一只煤油打火机。",
+    "item_id": "2f",
+    "source_sha256": "6130b0d0f135d93d805a4c607f5a0785e826bf5d1cf78fa8658715e8b622f9b7"
+  },
+  {
+    "chinese_lines": "开锁工具。 / 能打开简单的锁。",
+    "item_id": "30",
+    "source_sha256": "c900a4911a9e21c6f1192cb11a9666f1671ed5058bb6319a17b5e12e270058c6"
+  },
+  {
+    "chinese_lines": "一张刚拍不久的照片。",
+    "item_id": "31",
+    "source_sha256": "11a6efcedd39cabda5ea63ccfc5498908ee096ac5292e30efec7ab7e55c8a7a6"
+  },
+  {
+    "chinese_lines": "能用它开关阀门。",
+    "item_id": "32",
+    "source_sha256": "acf235e57b4db017226b99cd338bcca39a6187b29ff94ca454259b6e7ed79f64"
+  },
+  {
+    "chinese_lines": "血一般鲜红的宝石， / 大约有一只拳头 / 那么大。",
+    "item_id": "33",
+    "source_sha256": "08ea604ec2116cca5313c9625d82b6d67d6208f208e925a164253ab8ed297634"
+  },
+  {
+    "chinese_lines": "一张塑料卡片， / 上面写着「武器库」。",
+    "item_id": "34",
+    "source_sha256": "acb6ee8f26f153a9508840b13c020e2cad22dfbe2f930331aec3dc7cbfff7b93"
+  },
+  {
+    "chinese_lines": "一张塑料卡片。 / 「大厅电子锁」 / 写在卡片上。",
+    "item_id": "35",
+    "source_sha256": "482d5d37f2b93f3c2288ac2d3736a61b5b6ffba9cbc24049e7cd452a62f632d6"
+  },
+  {
+    "chinese_lines": "约15厘米大的石块， / 上面刻着蛇的图案。",
+    "item_id": "36",
+    "source_sha256": "ff36d2a729826c202492cbb86bfec474cd5799a30fb66911fc684ad4ec0be661"
+  },
+  {
+    "chinese_lines": "约15厘米大的石块， / 上面刻着美洲豹的图案。",
+    "item_id": "37",
+    "source_sha256": "3a3b5523a25358dbae4e2ade39b14ad0459bb4d45129784673670cb7be57f926"
+  },
+  {
+    "chinese_lines": "上面刻着某种动物， / 形状不规则， / 像是碎裂过。",
+    "item_id": "38",
+    "source_sha256": "e09ab081e9863c7d7e55e4b06fec3ce9d3714b8d601d474db70404417b02a7d7"
+  },
+  {
+    "chinese_lines": "上面刻着某种动物， / 形状不规则， / 像是碎裂过。",
+    "item_id": "39",
+    "source_sha256": "e09ab081e9863c7d7e55e4b06fec3ce9d3714b8d601d474db70404417b02a7d7"
+  },
+  {
+    "chinese_lines": "约15厘米大的石块， / 上面刻着鹰的图案。",
+    "item_id": "3a",
+    "source_sha256": "6cfa00567a34bc49105f3f595b00ca051751f8f429535c15617ea07337d6af37"
+  },
+  {
+    "chinese_lines": "像是某种插头， / 被做成国际象棋里 / 「主教」的形状。",
+    "item_id": "3b",
+    "source_sha256": "8481394c9535d38aa67c5fb65bcea9c8b64ff2ccdb3f90a97bb02a2af28995be"
+  },
+  {
+    "chinese_lines": "像是某种插头， / 被做成国际象棋里 / 「战车」的形状。",
+    "item_id": "3c",
+    "source_sha256": "7cf8f33e46bb0f47d9b8b6a575b5410e2494239c38a1dddbb2bb3363bcff30f9"
+  },
+  {
+    "chinese_lines": "像是某种插头， / 被做成国际象棋里 / 「骑士」的形状。",
+    "item_id": "3d",
+    "source_sha256": "d36cd3d46a876a27e0136f9778aff3e362721db1cc15bdccc55d71b1e31fe47d"
+  },
+  {
+    "chinese_lines": "像是某种插头， / 被做成国际象棋里 / 「国王」的形状。",
+    "item_id": "3e",
+    "source_sha256": "7a713b65a79544b356068c0803de757efdb068e0a526c63a3cd85c2cf8816f20"
+  },
+  {
+    "chinese_lines": "一把形状奇特的钥匙。 / 牌子上似乎能看到 / 保护伞的标志……",
+    "item_id": "3f",
+    "source_sha256": "9d5e232b9e78658b74f857310e73a891c92debf022ee8743649936d6acc61f95"
+  },
+  {
+    "chinese_lines": "是炸弹用的引信。 / 单独使用没什么用。",
+    "item_id": "40",
+    "source_sha256": "abdff12b516c9dafa1cf3b5e2160e2d58b0fe83be6ae05208ef2ffc526679495"
+  },
+  {
+    "chinese_lines": "这份炸药 / 应该能炸开松脆的墙。 / 还缺一个引信。",
+    "item_id": "41",
+    "source_sha256": "f756a1184813d3e00c4fa09508ad93b1c8b7bc9a050eeb43396ad3e22f690c93"
+  },
+  {
+    "chinese_lines": "这下应该能 / 炸开不牢固的地方了。",
+    "item_id": "42",
+    "source_sha256": "af2869f014e260a541482b822c6dabbf99355fd210f984ae460dc101d3064532"
+  },
+  {
+    "chinese_lines": "顶端呈方形。",
+    "item_id": "43",
+    "source_sha256": "81b6a31005e9a15e85fd4dc0b3acc8939ef2d6f49188b8870de68eb000a251c7"
+  },
+  {
+    "chinese_lines": "要先冲洗， / 才知道拍了什么。",
+    "item_id": "44",
+    "source_sha256": "6466a3c2a6fcb42551f9beec1ec5b6a01c551839da0cca014aac180a3682ac34"
+  },
+  {
+    "chinese_lines": "要先冲洗， / 才知道拍了什么。",
+    "item_id": "45",
+    "source_sha256": "6466a3c2a6fcb42551f9beec1ec5b6a01c551839da0cca014aac180a3682ac34"
+  },
+  {
+    "chinese_lines": "要先冲洗， / 才知道拍了什么。",
+    "item_id": "46",
+    "source_sha256": "6466a3c2a6fcb42551f9beec1ec5b6a01c551839da0cca014aac180a3682ac34"
+  },
+  {
+    "chinese_lines": "背面刻着一段话。 / 「请指引我， / 到那位等成石像的 / 美丽少女身边……」",
+    "item_id": "47",
+    "source_sha256": "1c2439ee0b1a2409291a1a4d20f368adac44be46ccd610619a4c52cfef55f72e"
+  },
+  {
+    "chinese_lines": "上面刻着巨鹰， / 也许有某种 / 特殊用途？",
+    "item_id": "48",
+    "source_sha256": "e79ee1cea053923ff2d317eb2623d37079575e84bc738c33f49dbcb2a7211967"
+  },
+  {
+    "chinese_lines": "上面刻着狼， / 也许有某种 / 特殊用途？",
+    "item_id": "49",
+    "source_sha256": "e1eb2656a296e7f7f54c10980d28eadc70bebcd169782a807a5b8ea9fd15d53b"
+  },
+  {
+    "chinese_lines": "齿轮表面有镀层。 / 虽然大一些， / 看着和钟里的没两样。",
+    "item_id": "4a",
+    "source_sha256": "43ef80f5c32716e43621ee16a3fe2764599cf8943fe4d52de438ddc20ac85605"
+  },
+  {
+    "chinese_lines": "用来打开井盖的工具。",
+    "item_id": "4b",
+    "source_sha256": "253b9a1cea6cb161c060c6318af031d1e01ab32424978878abbb7fdfc468f2ea"
+  },
+  {
+    "chinese_lines": "可用它恢复 / 研究所的电力。",
+    "item_id": "4c",
+    "source_sha256": "f958987b9d0fbec126d841c7012fd2e45f93f63092e4c67292948f812ce5dec2"
+  },
+  {
+    "chinese_lines": "大型保险丝的外壳。 / 为了装入超导体， / 外壳采用了特殊设计。",
+    "item_id": "4d",
+    "source_sha256": "48e8f5bbb48b46812a96c50d7cd8fbf3fd842b2d8085d4e77698c59284876a0f"
+  },
+  {
+    "chinese_lines": "应该能用它 / 救雪莉。",
+    "item_id": "4e",
+    "source_sha256": "f7875176ba17ec4558ddfac16b72b3d205b1cf22f9cff0e3aad946d78a4e665b"
+  },
+  {
+    "chinese_lines": "用于制作疫苗。 / 首先得制备 / 疫苗基液。",
+    "item_id": "4f",
+    "source_sha256": "36119ee70cc58ae82275ea06d4c746a71dea955161df90e6d206bcff09b062ed"
+  },
+  {
+    "chinese_lines": "要先冲洗， / 才知道拍了什么。",
+    "item_id": "50",
+    "source_sha256": "6466a3c2a6fcb42551f9beec1ec5b6a01c551839da0cca014aac180a3682ac34"
+  },
+  {
+    "chinese_lines": "将卡匣放入设备 / 处理后得到的溶液。",
+    "item_id": "51",
+    "source_sha256": "8b5e5a67c3026a68ba34b02067fd75eaed2cd0efcd67cc32e4da77f4bd27cd80"
+  },
+  {
+    "chinese_lines": "里面装着 / 紫色的凝胶状物质。",
+    "item_id": "52",
+    "source_sha256": "a6f5ad6ed3e60c155d0d6a1db20c826c31dc39ec4e3982a8cfcdc7c6af86a56c"
+  },
+  {
+    "chinese_lines": "某处应该有个 / 打不开的储物柜。",
+    "item_id": "53",
+    "source_sha256": "5f93d921a3900c54fde61c8b45a952a4e689849e1e0b0dff16c3b4286df5b25a"
+  },
+  {
+    "chinese_lines": "大功率插头。 / 启动大型发电装置 / 需要用到它。",
+    "item_id": "54",
+    "source_sha256": "f1afd39b36b25a20e4c9265f36dc668d83b9957bc57c5ea9475aa88b4b19d679"
+  },
+  {
+    "chinese_lines": "大功率插头。 / 启动大型发电装置 / 需要用到它。",
+    "item_id": "55",
+    "source_sha256": "f1afd39b36b25a20e4c9265f36dc668d83b9957bc57c5ea9475aa88b4b19d679"
+  },
+  {
+    "chinese_lines": "小功率电源线。 / 应该能用来替换 / 断掉的电线。",
+    "item_id": "56",
+    "source_sha256": "491833ee478717a80d17c0982f66c4b2d180b8e8943c2bd13013906ddc89d18f"
+  },
+  {
+    "chinese_lines": "一张和约翰的合照。",
+    "item_id": "57",
+    "source_sha256": "7638fccd0969197a452dc60455f5c02b703829d1d0efedc527540252e2080728"
+  },
+  {
+    "chinese_lines": "拿它就能进出后面的小屋。",
+    "item_id": "58",
+    "source_sha256": "d27c92e94797bb011ae4878a747cc213b39b6c67ef76c362bdd50ead18e05c7f"
+  },
+  {
+    "chinese_lines": "刻成了扑克牌里 / 「黑桃」的形状。",
+    "item_id": "59",
+    "source_sha256": "b35ec013021c2e137a75b63b5900f87b38f8f11be285f72faf5ec4457add9dec"
+  },
+  {
+    "chinese_lines": "刻成了扑克牌里 / 「方块」的形状。",
+    "item_id": "5a",
+    "source_sha256": "c8330008aa2bb7f84b983e047871dbb23b64a83d3bae5d953aad934bed6e4d59"
+  },
+  {
+    "chinese_lines": "刻成了扑克牌里 / 「红桃」的形状。",
+    "item_id": "5b",
+    "source_sha256": "3515a2847d11a7b5cad976a75e03b923ca106b38f975e7c46800a328b164888d"
+  },
+  {
+    "chinese_lines": "刻成了扑克牌里 / 「梅花」的形状。",
+    "item_id": "5c",
+    "source_sha256": "c0ba7f512a476eb44eba830438a108b3d97cd15fa1d189cc2b8f7d9aef60952c"
+  },
+  {
+    "chinese_lines": "用来操作控制台 / 的钥匙。 / 上面刻着「D」。",
+    "item_id": "5d",
+    "source_sha256": "70b6b6689efe791f33378b3e6b2c47e15a75e9a5e50b6508579f8b202fad5726"
+  },
+  {
+    "chinese_lines": "用来操作控制台 / 的钥匙。 / 上面刻着「U」。",
+    "item_id": "5e",
+    "source_sha256": "389df6a0269eaee54ce25c3d51fc944114caaa92be56cc623e6c5a2066a1e456"
+  },
+  {
+    "chinese_lines": "形状很特别， / 应该能用它 / 进入动力室。",
+    "item_id": "5f",
+    "source_sha256": "f281c8ff802dadc7cd4558ea1d767998e2097fff557c3e0da7c2b1865bef7008"
+  },
+  {
+    "chinese_lines": "标签上 / 印着「货舱检查用」 / 几个字。",
+    "item_id": "60",
+    "source_sha256": "3f6dac311d6207d1ea31c91de161a74e6d455d195ec3be95dc5322016f8556c0"
+  },
+  {
+    "chinese_lines": "像是进入实验室 / 用的钥匙卡。",
+    "item_id": "61",
+    "source_sha256": "30182c4ba7d8e7f1cc975cfb6ae217fe267bdd3cde0d6e73902fe703b3c8c409"
+  },
+  {
+    "chinese_lines": "看起来是一把很重要的钥匙。",
+    "item_id": "62",
+    "source_sha256": "573b9e2bbf0f0445adb9532c08b4baf9f0ff9efd916661d9d6c95e5fc1b9f716"
+  },
+  {
+    "chinese_lines": "得赶快准备 / 发车！",
+    "item_id": "63",
+    "source_sha256": "5091a9c849c8ffdf48a329181d67816678d53c7af9a851026b86fd963b0c71ef"
+  }
+]

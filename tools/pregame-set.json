@@ -1,0 +1,67 @@
+[
+  {
+    "original": "dde811b6a20ef0cd8486411f84a97741d451a208ec735ab48dc7ff71580db4dc",
+    "patched": "7745079dda6b4491fee256c07f309d807682977f3a5d7a34bcd6953dca232ef3",
+    "path": "japanese/Common/Data/spy_logo.tim"
+  },
+  {
+    "original": "4b85d8770c7d99b2dd85db4a90f903f673a62fa0e3fb9a49acb042fba1b2f9af",
+    "patched": "5292f33d0559117c5ef73be94313cc9bee6260a766fa3a95ee3297d801c7b354",
+    "path": "japanese/Common/Data/tmoji.bin"
+  },
+  {
+    "original": "537ca2aa81cd3d3e9d4ed66c22e75d03049e7964b842500d85f0aa42131f3ab8",
+    "patched": "9d6d329026694f6178f2f3e40d58a436c9dbc5578eda7ea57291e4938e67cd13",
+    "path": "japanese/Common/Data/tofulogo.tim"
+  },
+  {
+    "original": "57cf52f0c24432e81d95e2cbfeaf13fb5b40fb40f663c3c9ba356c6a51ab91c6",
+    "patched": "1ec50de7e454073280cb40cc91df31e997cda8b2e9606644f5e6438c9774b1ff",
+    "path": "japanese/Gallery/3DLEFT2.dat"
+  },
+  {
+    "original": "ab0dfc00c26b9f46fadee3816825159a41b48aadd65daabff0823db87e5f37d7",
+    "patched": "5c768cb369735d479efe0b1ecd8cc241651cd1018f1956f19b26465a179f128a",
+    "path": "japanese/Gallery/LEFT02.dat"
+  },
+  {
+    "original": "e52a39ed848c8918fdb273004ba8488c18e9edc383803dcda1d5fa0d46bf0dbd",
+    "patched": "c2dac18af1a0dc73cfc7134297672c52f8fa306407fae1680363e42bf22b4b46",
+    "path": "japanese/Gallery/LEFT3224.dat"
+  },
+  {
+    "original": "661c1a226b793d16e6ca19b9f5de982e76f348e80bf544f26cd39fb231ca526f",
+    "patched": "51d686da4d40210b73d9fa9ba687e2d10e2d2d52eb263006e328f531cebec3af",
+    "path": "japanese/Gallery/MOJI3224.dat"
+  },
+  {
+    "original": "ee6b08e78c345d29a1825afc5a8ae9559848387211f203a42509ae13ecb7795c",
+    "patched": "f9ec3b8954e754ae039911b70a248add94dc540861e367179c5e64a25bd08c1f",
+    "path": "japanese/Gallery/Moji.dat"
+  },
+  {
+    "original": "37a748f7be6fd4a9ffa45b73f0b97517294b656e0f1517975d41204f5a29b316",
+    "patched": "18b522816dccd0719646f616cd20bc4b06113bbb5d4e21e7c27cbba52bd726ac",
+    "path": "japanese/Gallery/TITLE1.dat"
+  },
+  {
+    "original": "6051761f29efe65568941c93c8eef8341b354a27de9b5486bf6cae11ae774f0a",
+    "patched": "1f612fb909c1365484ae0bece0e55e687e98feb5cf166cc022ffa504a9a32deb",
+    "path": "japanese/Gallery/Title2.dat"
+  },
+  {
+    "original": "95cb596a17038a3666762b6cdc7a698cf1f9f22ef416a4e9d436bcd5dc453d20",
+    "patched": "ca2705c4ad8fdd9d16d36140bf0a385c1abfe960ced8349ee340ff0453c9ea0f",
+    "path": "japanese/Gallery/movie32.dat"
+  },
+  {
+    "original": "598c6e18719ad2c72d446bac1a869700653abb61d37c6f739ea1a69eff4d659e",
+    "patched": "75661649b9ddb595177d625c7f112f8e47fc58b1f54940889982bba4bc178be9",
+    "path": "japanese/Gallery/movie64.dat"
+  },
+  {
+    "original": "61432e9476622ffba58d3312e12137055db8f8adc31aa0427e53782f66d959e7",
+    "patched": "8f5ff2ef4fc80bec916bdd7482e3afca4fc39c62fa76d763e7580103529bebf0",
+    "path": "japanese/Gallery/top32_1.dat"
+  }
+]

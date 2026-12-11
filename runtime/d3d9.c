@@ -1,3 +1,6 @@
+#if defined(RE2_NATIVE_DDRAW_TEST) || defined(RE2_WINDOWS_RELEASE_RUNTIME)
+#define RE2_NATIVE_DDRAW_PATH
+#endif
 /* Independent Wine/D3D9 QA only: route-aware chapter 1, 2, 3, 4, and 6 banks.
  * Never installed in the actual game or user preview. */
 typedef unsigned long U;
@@ -10,9 +13,17 @@ IMP P WIN GetProcAddress(P, const char *);
 IMP P WIN CreateFileA(const char *,U,U,P,U,U,P);
 IMP I WIN ReadFile(P,P,U,U*,P);
 IMP I WIN CloseHandle(P);
+#ifdef RE2_DESC_TRACE
+IMP I WIN WriteFile(P,const void*,U,U*,P);
+IMP U WIN GetEnvironmentVariableA(const char*,char*,U);
+
+#endif
 IMP U WIN GetTickCount(void);
 IMP void WIN OutputDebugStringA(const char *);
 typedef struct { P *vt; } Obj;
+#ifdef RE2_DESC_TRACE
+static void trace_flow(U,Obj*,U);
+#endif
 typedef struct { I pitch; unsigned char *bits; } Lock;
 typedef struct { U format,type,usage,pool,multisample,quality,width,height; } Desc;
 typedef I(WIN *Update)(Obj*,Obj*,Obj*);
@@ -50,6 +61,9 @@ static Obj *owner, *anchor, *companion, *staging;
 static void footer_flush_original(Obj*);
 static void result_flush(Obj*,I);
 static void costume_flush(Obj*);
+#ifdef RE2_NATIVE_DDRAW_PATH
+static void extreme_writer_flush(Obj*,I);
+#endif
 static void box_row_flush(Obj*);
 static void inventory_alias_flush(Obj*);
 static unsigned int flush_reason;
@@ -103,22 +117,43 @@ static I identify(Obj *surface) {
  ((UnlockProc)surface->vt[20])(surface,0);
  return result;
 }
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+static void native_room_clear(void);
+#endif
 static void reset_targets(void) {
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+ native_room_clear();
+#endif
  if(staging) ((U0)staging->vt[2])(staging);
  staging=0; failed=0; box_panel_target=0; box_frame=0;
  anchor=0;companion=0;first_chapter=0;active_chapter=0;active=-1;desired=0;saw_bind=0;last_check=0;
 }
 static I WIN qa_reset(Obj *self,P params) {
+#ifdef RE2_NATIVE_DDRAW_PATH
+ extreme_writer_flush(self,0);
+#endif
  inventory_alias_flush(self);
  box_row_flush(self);
  if(self==owner)result_flush(self,0);
  costume_flush(self);
  footer_flush_original(self);
  if(self==owner) reset_targets();
+#ifdef RE2_DESC_TRACE
+ P *before=self->vt;
+ P draw=before[83],present=before[17];
+ trace_flow(9,self,0);
+ I hr=real_reset(self,params);
+ trace_flow(10,self,(before!=self->vt?1:0)|(draw!=self->vt[83]?2:0)|(present!=self->vt[17]?4:0)|(hr<0?8:0));
+ return hr;
+#else
  return real_reset(self,params);
+#endif
 }
 static I valid_chapter(I ch){for(I i=0;i<CHAPTER_COUNT;++i) if(ch==chapters[i]) return 1; return 0;}
 static I WIN qa_update(Obj *self,Obj *src,Obj *dst) {
+#ifdef RE2_DESC_TRACE
+ trace_flow(12,self,!!dst);
+#endif
  inventory_alias_flush(self);
  box_row_flush(self);
  I ch=self==owner && ready && dst?identify(src):0;
@@ -224,7 +259,13 @@ static I stage_bank(Obj *device,Obj *target,I idx) {
  failure("RE2-BANK fatal upload rejected");
  return 0;
 }
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+static I windows_room_current(void);
+#endif
 static I WIN qa_bind(Obj *self,U stage,Obj *texture) {
+#ifdef RE2_DESC_TRACE
+ trace_flow(13,self,(stage<<1)|!!texture);
+#endif
  if(stage!=0||texture!=active_tex){inventory_alias_flush(self);box_row_flush(self);}
 
  if(self==owner&&stage==0)active_tex=texture;
@@ -235,10 +276,14 @@ static I WIN qa_bind(Obj *self,U stage,Obj *texture) {
   }
   U now=GetTickCount();
   if(!last_check || now-last_check>=12) {
-   char tag[4];
    last_check=now;
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+   desired=windows_room_current();
+#else
+   char tag[4];
    desired=exact_file("qa-room.bank",tag,4)?encode_room(tag):-1;
    if(desired<0){failure("RE2-BANK fatal invalid room state");return real_bind(self,stage,texture);}
+#endif
   }
   I key=desired && room_font_owner(desired)==active_chapter?desired:0;
   if(active!=key && stage_bank(self,texture,key)) {
@@ -280,8 +325,23 @@ static void prepare_name_atlas(Obj *d){
  if(((UnlockProc)x->vt[20])(x,0)<0){((U0)x->vt[2])(x);return;}
  private_item_atlas=x;OutputDebugStringA("RE2-ITEM-QA private item texture ready");
 }
-static I WIN traced_dp(Obj*s,U type,U start,U count){inventory_alias_flush(s);box_row_flush(s);costume_flush(s);footer_flush_original(s);return raw_dp(s,type,start,count);}
-static I WIN traced_dip(Obj*s,U type,I b,U m,U v,U st,U n){inventory_alias_flush(s);box_row_flush(s);footer_flush_original(s);return raw_dip(s,type,b,m,v,st,n);}
+#ifdef RE2_DESC_TRACE
+static void desc_trace(Obj*,U,U,U,U);
+static void frame_geometry(Obj*,U,U,U,const void*,U,U);
+#define TRACE_DESC(s,g,a,b,c) desc_trace(s,g,a,b,c)
+#else
+#define TRACE_DESC(s,g,a,b,c) ((void)0)
+#endif
+static I WIN traced_dp(Obj*s,U type,U start,U count){TRACE_DESC(s,1,type,count,start);
+#ifdef RE2_DESC_TRACE
+ frame_geometry(s,1,type,count,0,0,0);
+#endif
+ inventory_alias_flush(s);box_row_flush(s);costume_flush(s);footer_flush_original(s);return raw_dp(s,type,start,count);}
+static I WIN traced_dip(Obj*s,U type,I b,U m,U v,U st,U n){TRACE_DESC(s,2,type,n,v);
+#ifdef RE2_DESC_TRACE
+ frame_geometry(s,2,type,n,0,0,0);
+#endif
+ inventory_alias_flush(s);box_row_flush(s);footer_flush_original(s);return raw_dip(s,type,b,m,v,st,n);}
 static void item_hex(char *p,U val){for(I j=7;j>=0;--j){p[j]="0123456789abcdef"[val&15];val>>=4;}}
 static U item_print;
 typedef struct {U addr,base,initial,count,state,protect,kind;} Mem;
@@ -428,8 +488,78 @@ static I draw_desc_masked(Obj*s,U type,U n,const void*mem,U stride,const unsigne
  if(!once && r){OutputDebugStringA("RE2-DESC-MASK rendered from alpha geometry");once=1;}
  return r?raw_dpu(s,type,r*2,ink_vertices,stride):0;
 }
+#ifdef RE2_DESC_TRACE
+/* Diagnostic builds only. Once per known item and stage; no original
+ * strings, input, or save data. Unknown selectors take a separate budget. */
+static void desc_trace(Obj *s,U stage,U a,U b,U c){
+ static U flags[101];
+ if(!desc_armed||!desc_pointer||s!=owner||stage>=31)return;
+ U cur=*(volatile U*)desc_pointer, id=100;
+ for(U i=0;i<sizeof desc_records/sizeof desc_records[0]&&id==100;++i){
+  const DescRecord*z=&desc_records[i];
+  for(U j=0;j<z->pages;++j)
+   if(cur==0x0053ad48+z->offset+z->page_offset[j]){id=z->id;break;}
+ }
+ if((id>=100&&stage!=5)||id>100||flags[id]&(1UL<<stage))return;
+ flags[id]|=1UL<<stage;
+ char line[]="RE2-DESC id=00000000 stage=00000000 a=00000000 b=00000000 c=00000000\r\n";
+ item_hex(line+12,id);item_hex(line+27,stage);
+ item_hex(line+38,a);item_hex(line+49,b);item_hex(line+60,c);
+ P f=CreateFileA("re2-text-trace.log",4,3,0,4,0x80,0);
+ if(f!=(P)-1){U written=0;WriteFile(f,line,sizeof(line)-1,&written,0);CloseHandle(f);}
+}
+/* Power-of-two call counts to diagnose device lifetime without relying on native timers. */
+static U frame_capture,frame_records;
+static P frame_file;
+static void capture_next_frame(void){}
+static void trace_flow(U kind,Obj*s,U val){
+ static U calls[32];
+ if(kind>=16)return;
+ U same=s==owner;
+ U count=++calls[2*kind+same];
+ if(count>262144||(count&(count-1)))return;
+ char line[]="flow k=00000000 own=00000000 count=00000000 a=00000000\r\n";
+ item_hex(line+7,kind);item_hex(line+20,same);item_hex(line+35,count);item_hex(line+46,val);
+ char path[512];
+ static const char tail[]="\\RE2-zh-VM-QA\\flow-08.log";
+ U len=GetEnvironmentVariableA("LOCALAPPDATA",path,sizeof path);
+ if(!len||len+sizeof tail>sizeof path)return;
+ for(U i=0;i<sizeof tail;++i)path[len+i]=tail[i];
+ P f=CreateFileA(path,4,3,0,4,0x80,0);
+ if(f!=(P)-1){U n=0;WriteFile(f,line,sizeof(line)-1,&n,0);CloseHandle(f);}
+}
+static void frame_geometry(Obj*s,U call,U type,U n,const void*mem,U stride,U count){
+ trace_flow(call,s,(type<<16)|n);
+ if(s!=owner)return;
+ if(!frame_file)return;
+ U fvf=0;
+ ((GetFVF)s->vt[90])(s,&fvf);
+ U cur=desc_armed&&desc_pointer?*(volatile U*)desc_pointer:0;
+ U values[]={frame_capture,call,type,n,stride,fvf,cur,qa_item_live,active_tex?1:0,0,0,0,0};
+ if(mem&&count&&stride==32){
+  float minx=1e6f,miny=1e6f,maxx=-1e6f,maxy=-1e6f;
+  float minu=100,minv=100,maxu=-100,maxv=-100;
+  for(U i=0;i<count&&i<6;++i){
+   const float*p=(const float*)((const unsigned char*)mem+stride*i);
+   if(!(p[0]>-10000&&p[0]<10000&&p[1]>-10000&&p[1]<10000&&p[6]>-2&&p[6]<3&&p[7]>-2&&p[7]<3))return;
+   if(p[0]<minx)minx=p[0];if(p[0]>maxx)maxx=p[0];if(p[1]<miny)miny=p[1];if(p[1]>maxy)maxy=p[1];
+   if(p[6]<minu)minu=p[6];if(p[6]>maxu)maxu=p[6];if(p[7]<minv)minv=p[7];if(p[7]>maxv)maxv=p[7];
+  }
+  values[9]=((U)((I)(minx*4)&0xffff)<<16)|((I)(miny*4)&0xffff);
+  values[10]=((U)((I)((maxx-minx)*4)&0xffff)<<16)|((I)((maxy-miny)*4)&0xffff);
+  values[11]=((U)((I)(minu*1024)&0xffff)<<16)|((I)(minv*1024)&0xffff);
+  values[12]=((U)((I)((maxu-minu)*1024)&0xffff)<<16)|((I)((maxv-minv)*1024)&0xffff);
+ }
+ char line[13*9+2];
+ for(U i=0;i<13;++i){item_hex(line+9*i,values[i]);line[9*i+8]=' ';}
+ line[117]='\r';line[118]='\n';
+ U written=0;WriteFile(frame_file,line,sizeof line,&written,0);
+ if(++frame_records>=256){CloseHandle(frame_file);frame_file=0;}
+}
+#endif
 static I desc_draw(Obj*s,U type,U n,const void*mem,U stride,I *result){
- if(!desc_armed||!mem||!active_tex||s!=owner||type!=4||n!=2||stride!=32)return 0;
+ TRACE_DESC(s,5,type,n,stride);
+ if(!desc_armed||!mem||!active_tex||s!=owner||type!=4||n!=2||stride!=32){TRACE_DESC(s,6,type,n,stride);return 0;}
  U cur=*(volatile U*)desc_pointer,i=0;
  const DescRecord*r=0;
  for(;i<sizeof desc_records/sizeof desc_records[0]&&!r;++i){
@@ -444,19 +574,20 @@ static I desc_draw(Obj*s,U type,U n,const void*mem,U stride,I *result){
   if(!(v[0]>-5000.0f&&v[0]<5000.0f&&v[1]>-5000.0f&&v[1]<5000.0f))return 0;
   I x=(I)v[0],y=(I)v[1];if(x<lx)lx=x;if(x>hx)hx=x;if(y<ly)ly=y;if(y>hy)hy=y;
  }
- if(lx<25||lx>=420||hx-lx!=28||hy-ly!=28)return 0;
+ if(lx<25||lx>=420||hx-lx!=28||hy-ly!=28){TRACE_DESC(s,7,lx,hx-lx,hy-ly);return 0;}
  I row=ly==349?0:ly==381?1:ly==413?2:-1;
- if(row<0)return 0;
+ if(row<0){TRACE_DESC(s,8,ly,lx,hy);return 0;}
  const float *v=(const float*)mem;
  if(!(v[6]>=0.0f&&v[6]<1.0f&&v[7]>=0.0f&&v[7]<1.0f))return 0;
  U u=(U)(v[6]*256),w=(U)(v[7]*256);
  I seen=0;
  for(U k=0;k<r->counts[row];++k)if(r->uv[row][k][0]==u&&r->uv[row][k][1]==w)seen=1;
- if(!seen)return 0;
+ if(!seen){TRACE_DESC(s,9,row,u,w);return 0;}
  Obj *orig=(Obj*)active_tex;U fvf=0;Desc size;
  if(((GetFVF)s->vt[90])(s,&fvf)<0||(fvf&0x00e)!=4||
     ((U0)orig->vt[10])(orig)!=3||((Describe)orig->vt[17])(orig,0,&size)<0||
-    size.width!=256||size.height!=256)return 0;
+    size.width!=256||size.height!=256){TRACE_DESC(s,10,fvf,0,0);return 0;}
+ TRACE_DESC(s,11,row,u,w);
  if(real_bind(s,0,desc_atlas[r->bank])<0){failure("RE2-BANK fatal private description bind");return 0;}
  *result=draw_desc_masked(s,type,n,mem,stride,ink_mask[r->bank]);
  if(real_bind(s,0,orig)<0)failure("RE2-BANK fatal restore after private description");
@@ -1404,6 +1535,9 @@ static U footer_used;
 static Obj*footer_pending_texture;
 static U footer_texture_switches;
 static U footer_role, footer_clear, footer_leon_plain;
+#ifdef RE2_NATIVE_DDRAW_PATH
+static I footer_claire_extreme;
+#endif
 static const U footer_colors[]={0xffbe0046,0xff00c80a};
 static U memo[4];
 static void footer_diag(U kind,U one,U two){
@@ -1447,14 +1581,24 @@ static I footer_context(void){
  return writer_equal(at,actors[role],6);
 }
 static I footer_assemble(Obj*s){
+#ifdef RE2_NATIVE_DDRAW_PATH
+ const U role=footer_role;
+ const I claire_extreme=footer_claire_extreme;
+ const U actor_n=claire_extreme?4:footer_clear==1?4:footer_clear==2||footer_leon_plain?3:(role?4:3);
+#else
  const U role=footer_role,actor_n=footer_clear==1?4:footer_clear==2||footer_leon_plain?3:(role?4:3);
+#endif
  unsigned short line[18];for(U i=0;i<18;++i)line[i]=0xffff;
  const U n=footer_pending[0].i+1;
  const FooterRun* colored=&footer_pending[footer_used-1],*white=0;
  static const U clear_color[2]={0xffbe0046,0xff1e64ff};
  const I shown_role=footer_clear?(colored->color==clear_color[0]?0:colored->color==clear_color[1]?1:-1):(I)role;
  if(shown_role<0||shown_role>1)return 0;
+#ifdef RE2_NATIVE_DDRAW_PATH
+ const U color=footer_clear?clear_color[shown_role]:footer_leon_plain?clear_color[1]:claire_extreme?0xff00c80a:footer_colors[role];
+#else
  const U color=footer_clear?clear_color[shown_role]:footer_leon_plain?clear_color[1]:footer_colors[role];
+#endif
  for(U j=0;j<footer_used;++j){
   const FooterRun*g=&footer_pending[j];line[g->i]=g->tile;
   if(g->i>=actor_n){if(g->color!=0xffffffff)return 0;if(!white)white=g;}
@@ -1477,6 +1621,13 @@ static I footer_assemble(Obj*s){
   };
   if(n!=15||footer_used!=14)return 0;
   for(U j=0;j<n;++j)if(j!=4&&j!=5&&line[j]!=exact[shown_role][j])return 0;
+#ifdef RE2_NATIVE_DDRAW_PATH
+ }else if(claire_extreme){
+  static const unsigned short exact[]={0x9aa8,0xb68c,0x9a46,0x1cb6,0x461c,0,0,0x461c,
+    0x621c,0x622a,0x6238,0xb62a,0xa870,0xa81c,0x4646,0x1c2a};
+  if(n!=16||footer_used!=16)return 0;
+  for(U j=0;j<n;++j)if(j!=5&&j!=6&&line[j]!=exact[j])return 0;
+#endif
  }else for(U j=0;j<actor_n;++j)if(line[j]!=footer_src_roles[role][j])return 0;
  if(line[actor_n]!=footer_slash||line[actor_n+3]!=footer_slash)return 0;
  U digits[2]={10,10};
@@ -1493,6 +1644,9 @@ static I footer_assemble(Obj*s){
  for(U j=0;j<(footer_clear?(shown_role?2:3):footer_leon_plain?2:4)&&footer_dst_roles[shown_role][j];++j)glyph[z++]=footer_dst_roles[shown_role][j];
  const unsigned char* clear_dst=footer_clear==2?footer_first_dst:footer_clear_dst;
  if(footer_clear)glyph[z++]=clear_dst[0];
+#ifdef RE2_NATIVE_DDRAW_PATH
+ if(claire_extreme)glyph[z++]=footer_dst_nums[1];
+#endif
  const U color_count=z;
  glyph[z++]=footer_dst_slash;glyph[z++]=footer_dst_nums[digits[0]];glyph[z++]=footer_dst_nums[digits[1]];glyph[z++]=footer_dst_slash;
  if(footer_clear){for(U j=1;j<sizeof footer_clear_dst;++j)glyph[z++]=clear_dst[j];}
@@ -1534,8 +1688,17 @@ static I footer_capture(Obj*s,U type,U n,const void*mem,U stride){
  }
  const U role=(U)qa_save_ui_actor;
  if(role>1)return 0;
+#ifdef RE2_NATIVE_DDRAW_PATH
+ const U col=((const U*)p[0])[4], tile=(U)(u*256)+256*(U)(v*256);
+ I claire_extreme=0;
+ claire_extreme=!role&&(qa_save_screen_frame||qa_clear_screen_frame)&&
+    ((footer_used&&footer_claire_extreme)||((I)x==515&&tile==0x1c2a&&col==0xffffffff));
+ I width=(I)X-(I)x;
+ if((I)y!=431||(I)Y!=459||(width!=28&&!(claire_extreme&&width==27)))return 0;
+#else
  if((I)y!=431||(I)Y!=459||(I)X-(I)x!=28)return 0;
  const U col=((const U*)p[0])[4], tile=(U)(u*256)+256*(U)(v*256);
+#endif
  /* Only batch a known clear-record terminal glyph in a recognized clear UI. */
  I clear=0;
  if(qa_clear_screen_frame){
@@ -1546,11 +1709,23 @@ static I footer_capture(Obj*s,U type,U n,const void*mem,U stride){
   }
  }
  I leon_plain=!clear&&role==1&&(I)x>=109&&((I)x-109)%28==0;
+#ifdef RE2_NATIVE_DDRAW_PATH
+ I origin=clear==2||leon_plain?109:(role||clear||claire_extreme)?95:109, diff=(I)x-origin;
+#else
  I origin=clear==2||leon_plain?109:(role||clear)?95:109, diff=(I)x-origin;
+#endif
  if(diff<0||diff%28||diff/28>=18)return 0;
  U i=(U)(diff/28);
+#ifdef RE2_NATIVE_DDRAW_PATH
+ I context=clear||claire_extreme?1:footer_context();footer_diag(1,i,context);if(!context)return 0;
+#else
  I context=clear?1:footer_context();footer_diag(1,i,context);if(!context)return 0;
+#endif
+#ifdef RE2_NATIVE_DDRAW_PATH
+ if(!(col==0xffffffff||(clear?(col==0xffbe0046||col==0xff1e64ff):col==(leon_plain?0xff1e64ff:claire_extreme?0xff00c80a:footer_colors[role]))))return 0;
+#else
  if(!(col==0xffffffff||(clear?(col==0xffbe0046||col==0xff1e64ff):col==(leon_plain?0xff1e64ff:footer_colors[role]))))return 0;
+#endif
  Obj*tex=(Obj*)active_tex;
  if(footer_used&&(footer_role!=role||footer_clear!=(U)clear||footer_leon_plain!=(U)leon_plain||i>=footer_pending[footer_used-1].i||
     (tex!=footer_pending_texture&&footer_texture_switches>=3))){flush_reason=5;footer_flush_original(s);}
@@ -1560,6 +1735,9 @@ static I footer_capture(Obj*s,U type,U n,const void*mem,U stride){
   if(((GetFVF)s->vt[90])(s,&fvf)<0||(fvf&0x00e)!=4||
    ((U0)tex->vt[10])(tex)!=3||((Describe)tex->vt[17])(tex,0,&d)<0||d.width!=256||d.height!=256)return 0;
   footer_role=role;footer_clear=(U)clear;footer_leon_plain=(U)leon_plain;
+#ifdef RE2_NATIVE_DDRAW_PATH
+  footer_claire_extreme=claire_extreme;
+#endif
   if(footer_used)++footer_texture_switches;
   footer_pending_texture=tex;
  }
@@ -2063,14 +2241,32 @@ static I draw_small_key(Obj*s,U type,U n,const void*mem,U stride,I*rv){
  return 1;
 }
 
+#ifdef RE2_NATIVE_DDRAW_PATH
+static I native_box_label(Obj*,Obj*,U,U,const void*,U,I*);
+#include "extreme-writer.inc"
+#endif
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+#include "windows-native-room-bank.inc"
+#endif
 static I WIN traced_dpu(Obj*s,U type,U n,const void *mem,U stride){
+#ifdef RE2_NATIVE_DDRAW_PATH
+ if(extreme_writer_capture(s,type,n,mem,stride))return 0;
+#endif
+ TRACE_DESC(s,3,type,n,stride);
+#ifdef RE2_DESC_TRACE
+ if(type>=1&&type<=6)frame_geometry(s,3,type,n,mem,stride,type==4?(n>2?6:n*3):(n>4?6:n+2));
+#endif
  I native_result=0;
+#ifdef RE2_NATIVE_DDRAW_PATH
+ if(s==owner&&native_box_label(s,(Obj*)active_tex,type,n,mem,stride,&native_result))
+  return native_result;
+#endif
  if(inventory_alias_capture(s,type,n,mem,stride,&native_result))return native_result;
  if(box_row_capture(s,type,n,mem,stride,&native_result))return native_result;
  upper_term_witness(s,type,n,mem,stride);
  if(costume_capture(s,type,n,mem,stride))return 0;
  costume_flush(s);
- if(footer_capture(s,type,n,mem,stride))return 0;
+ if(footer_capture(s,type,n,mem,stride)){TRACE_DESC(s,12,type,n,stride);return 0;}
  flush_reason=3;footer_flush_original(s);
 
  try_typewriter(s);
@@ -2115,25 +2311,308 @@ static I WIN traced_dpu(Obj*s,U type,U n,const void *mem,U stride){
    }
   }
  }
- stock:return raw_dpu(s,type,n,mem,stride);
+ stock:
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+ if(native_room_draw(s,(Obj*)active_tex,raw_dpu,type,n,mem,stride,&native_result))return native_result;
+#endif
+ return raw_dpu(s,type,n,mem,stride);
 }
 static I WIN traced_dipu(Obj*s,U type,U m,U v,U n,const void *idx,U fmt,const void*data,U stride){
+ TRACE_DESC(s,4,type,n,stride);
+#ifdef RE2_DESC_TRACE
+ frame_geometry(s,4,type,n,data,stride,v);
+#endif
  inventory_alias_flush(s);
  box_row_flush(s);
  costume_flush(s);
  footer_flush_original(s);
  return raw_dipu(s,type,m,v,n,idx,fmt,data,stride);
 }
+#ifdef RE2_NATIVE_DDRAW_PATH
+/* Scoped test: use the game's actual DDraw-to-D3D9 immediate draw calls.
+ * The native runtime can change the dispatch table on the same object. */
+IMP P WIN GetModuleHandleA(const char *);
+typedef I(WIN *ReadTexture)(Obj*,U,Obj**);
+/* Track only devices observed from the game's successful D3D9 factory.
+ * The alternate bank never binds a texture created by another device. */
+static Obj *native_announced,*native_bank_device;
+static U native_generation,native_bank_generation;
+static Obj *native_names,*native_desc[DESC_BANKS];
+static void native_release_atlases(void){
+ if(native_names){((U0)native_names->vt[2])(native_names);native_names=0;}
+ for(U k=0;k<DESC_BANKS;++k)if(native_desc[k]){
+  Obj*x=native_desc[k];native_desc[k]=0;((U0)x->vt[2])(x);
+ }
+}
+static Obj *native_atlas(Obj*d,const char*file){
+ Obj*x=0;Lock q;
+ if(!exact_file(file,item_bitmap,sizeof item_bitmap))return 0;
+ if(((MakeTexture)d->vt[23])(d,256,256,1,0,21,1,&x,0)<0||!x)return 0;
+ if(((LockProc)x->vt[19])(x,0,&q,0,0)<0){((U0)x->vt[2])(x);return 0;}
+ if(!q.bits||q.pitch<1024){((UnlockProc)x->vt[20])(x,0);((U0)x->vt[2])(x);return 0;}
+ for(U y=0;y<256;++y)for(U i=0;i<1024;++i)q.bits[y*q.pitch+i]=item_bitmap[y*1024+i];
+ if(((UnlockProc)x->vt[20])(x,0)<0){((U0)x->vt[2])(x);return 0;}
+ return x;
+}
+static I native_atlas_ready(Obj*s){
+ if(!desc_armed||!private_item_atlas||s!=native_announced)return 0;
+ if(native_bank_device==s&&native_bank_generation==native_generation)return native_names!=0;
+ native_release_atlases();
+ native_bank_device=s;native_bank_generation=native_generation;
+ native_names=native_atlas(s,"qa-inventory-name-only.bgra");
+ if(!native_names)return 0;
+ for(U k=0;k<DESC_BANKS;++k){
+  char f[]="qa-desc-00.bgra";f[8]=(char)('0'+k/10);f[9]=(char)('0'+k%10);
+  native_desc[k]=native_atlas(s,f);
+  if(!native_desc[k]){native_release_atlases();return 0;}
+ }
+ OutputDebugStringA("RE2 native inventory atlases rebuilt on renderer device");
+ return 1;
+}
+static I native_name_only(Obj*s,U type,U n,const void*mem,U stride,I*r){
+ if(!qa_item_live||!active_tex||!mem||(type!=4&&type!=5&&type!=6)||n!=2||stride!=32)return 0;
+ Obj*orig=(Obj*)active_tex;Desc size;U fvf=0;
+ if(((GetFVF)s->vt[90])(s,&fvf)<0||(fvf&0x00e)!=4||((U0)orig->vt[10])(orig)!=3||
+    ((Describe)orig->vt[17])(orig,0,&size)<0||size.width!=256||size.height!=256)return 0;
+ I x0=10000,y0=10000,x1=-10000,y1=-10000;
+ for(U j=0;j<(type==4?6:4);++j){
+  const float*p=(const float*)((const unsigned char*)mem+j*stride);
+  if(!(p[0]>-5000&&p[0]<5000&&p[1]>-5000&&p[1]<5000))return 0;
+  I x=(I)p[0],y=(I)p[1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+ }
+ const float*p=mem;
+ if(!(p[6]>=0&&p[6]<1&&p[7]>=0&&p[7]<1)||
+    !qa_name_quad(qa_item_live,x0,y0,x1-x0,y1-y0,(U)(p[6]*256),(U)(p[7]*256)))return 0;
+ if(real_bind(s,0,native_names)<0)return 0;
+ *r=draw_name_mask(s,type,mem,stride);
+ if(real_bind(s,0,orig)<0)failure("RE2 native name original texture restore failed");
+ return 1;
+}
+
+/* The real Windows item-box frame begins with two exact scrollbar arrows
+ * and closes with its rail. Witnessed on the actual alternate D3D9 device.
+ * Never infer context from a font texture or a label alone. */
+static BoxNameGlyph native_box_row[16];
+static Obj *native_box_row_tex,*native_box_device;
+static U native_box_count,native_box_stage,native_box_draws,native_box_generation;
+static I native_box_y,native_box_next;
+
+static void native_box_flush(Obj*s,Obj*current,I can_draw){
+ if(!native_box_count)return;
+ Obj *old=native_box_row_tex;
+ if(can_draw&&(old==current||real_bind(s,0,old)>=0)){
+  for(U i=0;i<native_box_count;++i)raw_dpu(s,4,2,native_box_row[i].quad,32);
+  if(old!=current&&real_bind(s,0,current)<0)failure("RE2 native box restore source failed");
+ }
+ native_box_count=0;native_box_row_tex=0;
+ ((U0)old->vt[2])(old);
+}
+static I native_box_label(Obj*s,Obj*t,U type,U n,const void*mem,U stride,I*result){
+ if(native_box_generation!=native_generation||native_box_device!=s){
+  native_box_flush(s,t,0);native_box_stage=0;native_box_generation=native_generation;native_box_device=s;
+ }
+ if(type!=4||n!=2||stride!=32||!mem||!t)goto other;
+ const float(*p)[8]=mem;
+ float x=1000,y=1000,X=-1,Y=-1,u=2,v=2,Ux=-1,V=-1;
+ for(U i=0;i<6;++i){
+  if(!(p[i][0]>=0&&p[i][0]<640&&p[i][1]>=0&&p[i][1]<480&&p[i][6]>=0&&p[i][6]<=1&&p[i][7]>=0&&p[i][7]<=1))goto other;
+  if(p[i][0]<x)x=p[i][0]; if(p[i][0]>X)X=p[i][0];
+  if(p[i][1]<y)y=p[i][1]; if(p[i][1]>Y)Y=p[i][1];
+  if(p[i][6]<u)u=p[i][6]; if(p[i][6]>Ux)Ux=p[i][6];
+  if(p[i][7]<v)v=p[i][7]; if(p[i][7]>V)V=p[i][7];
+ }
+ U ix=(U)x,iy=(U)y,iw=(U)X-ix,ih=(U)Y-iy;
+ U iu=(U)(u*256+.04f),iv=(U)(v*256+.04f);
+ U uw=(U)((Ux-u)*256+.04f),vh=(U)((V-v)*256+.04f);
+ if(ix==201&&iw==40&&ih==40&&iu==18&&uw==20&&vh==20&&
+    ((iy==37&&iv==80)||(iy==281&&iv==120))&&box_name_font(s,t)&&
+    ((const U*)mem)[4]==0xffffffff){
+  native_box_flush(s,t,1);
+  if(iy==37){native_box_stage=1;native_box_draws=0;}
+  else if(native_box_stage==1&&native_box_draws<4){native_box_stage=2;native_box_draws=0;}
+  return 0;
+ }
+ if(native_box_stage&&++native_box_draws>500){native_box_flush(s,t,1);native_box_stage=0;}
+ if(ix==411&&iy==49&&iw==16&&ih==260&&iu==0&&iv==60&&uw==8&&vh==130){
+  native_box_flush(s,t,1);native_box_stage=0;return 0;
+ }
+ if(native_box_stage!=2||iw!=28||ih!=28||uw!=14||vh!=14)goto other;
+ I left=iy==349?31:iy>=45&&iy<=285?27:-1;
+ if(left<0||ix<(U)left||ix>(U)left+15*28||(ix-(U)left)%28)goto other;
+ if(!box_name_font(s,t))goto other;
+ Obj *atlas=s==owner?private_item_atlas:(native_atlas_ready(s)?native_names:0);
+ if(!atlas)goto other;
+ if(native_box_count&&(native_box_row_tex!=t||native_box_y!=(I)iy||native_box_next!=(I)ix))
+  native_box_flush(s,t,1);
+ if(!native_box_count){native_box_y=iy;native_box_row_tex=t;((U0)t->vt[1])(t);}
+ BoxNameGlyph *g=&native_box_row[native_box_count++];
+ g->u=iu;g->v=iv;
+ for(U i=0;i<6;++i)for(U j=0;j<8;++j)((U*)g->quad[i])[j]=((const U*)p[i])[j];
+ native_box_next=(I)ix-28;
+ *result=0;
+ if((I)ix!=left)return 1;
+ const unsigned char *au=0,*av=0;
+ I len=box_row_catalog(native_box_count,native_box_row,&au,&av);
+ if(!len||real_bind(s,0,atlas)<0){native_box_flush(s,t,1);return 1;}
+ for(U j=native_box_count-(U)len;j<native_box_count;++j){
+  float (*q)[8]=native_box_row[j].quad;
+  if(au){
+   U k=native_box_count-j-1;
+   for(U i=0;i<6;++i){
+    q[i][6]=(float)(au[k]+(q[i][0]==q[0][0]?0:14))/256;
+    q[i][7]=(float)(av[k]+(q[i][1]==q[0][1]?0:14))/256;
+   }
+  }
+  I rc=draw_name_mask(s,4,q,32);
+  if(rc<0)*result=rc;
+ }
+ if(real_bind(s,0,t)<0)failure("RE2 native box original texture restore failed");
+ native_box_flush(s,t,0);
+ return 1;
+other:
+ native_box_flush(s,t,1);
+ return 0;
+}
+#ifdef RE2_DESC_TRACE
+/* Isolated VM QA, opt-in. Bounded geometry and metadata; no text bytes. */
+static void native_box_probe(Obj*s,Obj*t,U type,U n,const void*mem,U stride){
+ static U ticks, enabled, seen[192][8], count;
+ if(++ticks%128==1){
+  P f=CreateFileA("re2-qa-box.arm",0x80000000UL,7,0,3,128,0);
+  enabled=f!=(P)-1;if(enabled)CloseHandle(f);
+ }
+ if(!enabled||count>=192||!t||!mem||type!=4||n!=2||stride!=32)return;
+ const float (*p)[8]=mem;
+ float x=1000,y=1000,X=-1,Y=-1,u=2,v=2,Ux=-1,V=-1;
+ for(U i=0;i<6;++i){
+  if(!(p[i][0]>=-2&&p[i][0]<650&&p[i][1]>=-2&&p[i][1]<490&&p[i][6]>=-.01&&p[i][6]<1.01&&p[i][7]>=-.01&&p[i][7]<1.01))return;
+  if(p[i][0]<x)x=p[i][0];if(p[i][0]>X)X=p[i][0];
+  if(p[i][1]<y)y=p[i][1];if(p[i][1]>Y)Y=p[i][1];
+  if(p[i][6]<u)u=p[i][6];if(p[i][6]>Ux)Ux=p[i][6];
+  if(p[i][7]<v)v=p[i][7];if(p[i][7]>V)V=p[i][7];
+ }
+ if(x>450||y>390||((X-x)<25&&(Y-y)<25))return;
+ if(((U0)t->vt[10])(t)!=3)return;
+ Desc d;if(((Describe)t->vt[17])(t,0,&d)<0)return;
+ U z[]={((U)(I)(x*4)<<16)|((U)(I)(y*4)&65535),
+  ((U)(I)((X-x)*4)<<16)|((U)(I)((Y-y)*4)&65535),
+  ((U)(I)(u*1024)<<16)|((U)(I)(v*1024)&65535),
+  ((U)(I)((Ux-u)*1024)<<16)|((U)(I)((V-v)*1024)&65535),
+  (d.width<<16)|d.height,(d.pool<<16)|d.format,((const U*)mem)[4],
+  (s==owner?1U:0U)|(box_frame?2U:0U)|(t==box_panel_target?4U:0U)};
+ for(U i=0;i<count;++i){U k=0;while(k<8&&seen[i][k]==z[k])++k;if(k==8)return;}
+ for(U k=0;k<8;++k)seen[count][k]=z[k];++count;
+ char line[74];for(U i=0;i<8;++i){item_hex(line+9*i,z[i]);line[9*i+8]=' ';}
+ line[72]='\r';line[73]='\n';
+ P f=CreateFileA("re2-box-native-geometry.log",4,3,0,4,0x80,0);
+ if(f!=(P)-1){U wrote=0;WriteFile(f,line,sizeof line,&wrote,0);CloseHandle(f);}
+}
+#endif
+static I WIN native_ddraw_dpu(Obj*s,U type,U n,const void*mem,U stride){
+ DPU call=(DPU)s->vt[83];
+ if(call==traced_dpu)return call(s,type,n,mem,stride);
+ if((s!=owner&&s!=native_announced)||!call||!s->vt[64]||!s->vt[65]||s->vt[65]==(P)qa_bind)
+  return call?call(s,type,n,mem,stride):-1;
+ static I entered;
+ if(entered)return call(s,type,n,mem,stride);
+ entered=1;
+ Obj*tex=0;I h=((ReadTexture)s->vt[64])(s,0,&tex);
+ if(h<0){entered=0;return call(s,type,n,mem,stride);}
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+ native_room_observe_texture(s,tex);
+#endif
+#ifdef RE2_DESC_TRACE
+ native_box_probe(s,tex,type,n,mem,stride);
+#endif
+ P saved_tex=active_tex;
+ DPU saved_raw=raw_dpu;
+ Bind saved_bind=real_bind;
+ active_tex=tex;raw_dpu=call;real_bind=(Bind)s->vt[65];
+ I result;
+ if(s==owner)result=traced_dpu(s,type,n,mem,stride);
+ else if(native_box_label(s,tex,type,n,mem,stride,&result)){}
+ else if(native_atlas_ready(s)){
+  Obj*first=owner;Obj*saved[DESC_BANKS];
+  owner=s;
+  for(U i=0;i<DESC_BANKS;++i){saved[i]=desc_atlas[i];desc_atlas[i]=native_desc[i];}
+  I displayed=desc_draw(s,type,n,mem,stride,&result)||native_name_only(s,type,n,mem,stride,&result);
+  for(U i=0;i<DESC_BANKS;++i)desc_atlas[i]=saved[i];
+  owner=first;
+  if(!displayed)result=call(s,type,n,mem,stride);
+ }else result=call(s,type,n,mem,stride);
+ real_bind=saved_bind;raw_dpu=saved_raw;active_tex=saved_tex;
+ if(tex)((U0)tex->vt[2])(tex);
+ entered=0;
+ return result;
+}
+static void install_ddraw_dpu(void){
+ static I ready;
+ if(ready)return;
+ U base=(U)GetModuleHandleA("ddraw.dll");
+ if(!base)return;
+ const U rvas[]={0x2e5b1,0x3a950,0x47351};
+ static const unsigned char expect[3][10]={
+  {0x02,0x6a,0x04,0x50,0xff,0x92,0x4c,0x01,0x00,0x00},
+  {0x02,0x6a,0x04,0x50,0xff,0x92,0x4c,0x01,0x00,0x00},
+  {0x18,0x52,0x52,0x50,0xff,0x91,0x4c,0x01,0x00,0x00}};
+ for(U i=0;i<3;++i){
+  U a=base+rvas[i];
+  if(!writer_readable(a-4,10,base))return;
+  if(i<2&&!writer_equal(a-4,expect[i],10))return;
+  if(i==2&&!writer_equal(a-2,expect[i]+2,8))return;
+ }
+ U original[3],done=0;
+ for(U i=0;i<3;++i) {
+  U a=base+rvas[i];
+  if(!VirtualProtect((void*)a,6,0x40,&original[i]))break;
+  ++done;
+ }
+ if(done!=3){
+  U ignored;
+  for(U i=0;i<done;++i)VirtualProtect((void*)(base+rvas[i]),6,original[i],&ignored);
+  return;
+ }
+ for(U i=0;i<3;++i){
+  U a=base+rvas[i], delta=(U)native_ddraw_dpu-a-5,ignored;
+  volatile unsigned char*q=(void*)a;
+  q[0]=0xe8;
+  for(U j=0;j<4;++j)q[j+1]=delta>>(j*8);
+  q[5]=0x90;
+  FlushInstructionCache(GetCurrentProcess(),(void*)a,6);
+  VirtualProtect((void*)a,6,original[i],&ignored);
+ }
+ ready=1;
+#ifdef RE2_NATIVE_DDRAW_TEST
+ OutputDebugStringA("RE2 native DDraw draw-site test enabled");
+#endif
+}
+#endif
 static I WIN traced_present(Obj*s,const void *a,const void*b,P c,const void*d){
+#ifdef RE2_NATIVE_DDRAW_PATH
+ extreme_writer_flush(s,0);
+#endif
  inventory_alias_flush(s);
  box_row_flush(s);
  result_flush(s,0);
  costume_flush(s);costume_title=0;
  footer_flush_original(s);
+ #ifdef RE2_DESC_TRACE
+ trace_flow(5,s,0);
+ #endif
  file_selected=0; qa_item_live=0;box_frame=0;terminal_native_frame=0;pickup_live_id=0;return raw_present(s,a,b,c,d);
 }
 static I WIN qa_create(Obj *self,U adapter,U type,P focus,U flags,P params,Obj **out) {
  I hr=real_create(self,adapter,type,focus,flags,params,out);
+#ifdef RE2_NATIVE_DDRAW_PATH
+ if(hr>=0&&out&&*out){native_announced=*out;++native_generation;}
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+ if(hr>=0&&out&&*out)native_room_clear();
+#endif
+#endif
+#ifdef RE2_DESC_TRACE
+ if(hr>=0&&out&&*out)trace_flow(6,*out,!!owner);
+ else trace_flow(11,self,(U)hr);
+#endif
  if(hr>=0 && out && *out && !owner) {
   owner=*out;
   P *vt=owner->vt;
@@ -2156,7 +2635,201 @@ static I WIN qa_create(Obj *self,U adapter,U type,P focus,U flags,P params,Obj *
 }
 void qa_save_ui_enable(void);
 void qa_item_marker(void);
+#if defined(RE2_NATIVE_DDRAW_TEST) && defined(RE2_SAVE_ROUTE_WITNESS)
+IMP I WIN WriteFile(P,const void*,U,U*,P);
+IMP U WIN GetEnvironmentVariableA(const char*,char*,U);
+/* Lab-only: report a category, never an actual path. */
+IMP void WIN ExitProcess(U);
+static void save_route_log(char result){
+ P f=CreateFileA("re2-save-order.txt",0x40000000,1,0,2,128,0);
+ if(f!=(P)-1){U count=0;WriteFile(f,&result,1,&count,0);CloseHandle(f);}
+}
+static void save_route_witness(void){
+ static I once;
+ char expected[260];
+ U got=GetEnvironmentVariableA("RE2_QA_SAVE_WITNESS",expected,sizeof expected);
+ if(once++||!got||got>=sizeof expected)return;
+ const U label=0x545bb0, slot=0x6758d0, image=0x400000;
+ char result='?';
+ if(writer_readable(label,10,image)&&writer_equal(label,(const unsigned char*)"Save Path",10)&&
+    writer_readable(slot,260,image)){
+  const volatile unsigned char *src=(const volatile unsigned char*)slot;
+  result=!*src?'E':writer_equal(slot,(const unsigned char*)expected,got+1)?'Q':'O';
+ }
+ save_route_log(result);
+}
+/* Windows QA only; no stock path or data is written by this code. */
+static void save_route_redirect(void){
+ static I already;
+ char path[260];
+ U n=GetEnvironmentVariableA("RE2_QA_SAVE_REDIRECT",path,sizeof path);
+ if(!n||already)return;
+ const U label=0x545bb0, image=0x400000;
+ const unsigned char reference[]={0x68,0xb0,0x5b,0x54,0,0x52,0xff,0x15,0,0xe0,0x51,0};
+ const U a_le=0x4e0972,a_cl=0x4e0be2;
+ I le=writer_readable(a_le,sizeof reference,image)&&writer_equal(a_le,reference,sizeof reference);
+ I cl=writer_readable(a_cl,sizeof reference,image)&&writer_equal(a_cl,reference,sizeof reference);
+ const U slot=le?0x6758d0:0x675940;
+ U lp=0,bp=0,ignored=0;
+ char fail=0;
+ if(le==cl)fail='A';
+ else if(n<10||n>=sizeof path||path[n-1]!=92||path[1]!=':'||path[2]!=92)fail='P';
+ else if(!writer_readable(label,10,image)||!writer_equal(label,(const unsigned char*)"Save Path",10))fail='L';
+ else if(!writer_readable(slot,sizeof path,image))fail='B';
+ else if(!VirtualProtect((void*)label,10,4,&lp)||!VirtualProtect((void*)slot,n+1,4,&bp))fail='V';
+ if(fail){save_route_log(fail);ExitProcess(42);return;}
+ for(U i=0;i<=n;++i)((volatile unsigned char*)slot)[i]=(unsigned char)path[i];
+ for(U i=0;i<10;++i)((volatile unsigned char*)label)[i]=(unsigned char)"ZH Save P"[i];
+ I a=VirtualProtect((void*)label,10,lp,&ignored);
+ I b=VirtualProtect((void*)slot,n+1,bp,&ignored);
+ if(!a||!b){save_route_log('F');ExitProcess(43);return;}
+ already=1;save_route_log('R');
+}
+#endif
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+#include "windows_save_path.h"
+#include "windows_room_route.h"
+IMP U WIN GetModuleFileNameA(P,char*,U);
+IMP U WIN GetFileAttributesA(const char*);
+IMP P WIN GetModuleHandleA(const char*);
+IMP void WIN ExitProcess(U);
+
+/* Observe this shipped game's validated process-local file slot, never system
+ * calls from other processes. The Windows driver consumes the same bank set
+ * as Proton's watcher but does not use the watcher's filesystem token. */
+IMP U WIN GetFullPathNameA(const char*,U,char*,char**);
+IMP U WIN GetLastError(void);
+IMP void WIN SetLastError(U);
+static const Re2RoomEntry windows_rooms[]={
+#include "windows-room-index.inc"
+};
+typedef P(WIN *Re2FileOpen)(const char*,U,U,P,U,U,P);
+static Re2FileOpen windows_file_open;
+static Re2RoomRoute windows_route;
+static unsigned windows_route_lock,windows_actor,windows_root_len;
+static char windows_root[RE2_WIN_PATH_CAP];
+
+static void windows_room_lock(void){
+ while(__atomic_exchange_n(&windows_route_lock,1,__ATOMIC_ACQUIRE))
+  __asm__ __volatile__("pause");
+}
+static void windows_room_unlock(void){__atomic_store_n(&windows_route_lock,0,__ATOMIC_RELEASE);}
+static I windows_room_current(void){
+ windows_room_lock();
+ re2_room_expire(&windows_route,GetTickCount());
+ I room=windows_route.active;
+ windows_room_unlock();
+ return room;
+}
+static P WIN windows_room_open(const char *path,U access,U share,P security,U disposition,U flags,P template){
+ P result=windows_file_open(path,access,share,security,disposition,flags,template);
+ U err=GetLastError();
+ if(result!=(P)-1 && path && disposition==3){
+  U count=0;
+  while(count<RE2_WIN_PATH_CAP && path[count])++count;
+  const char *ext=count>=4 && count<RE2_WIN_PATH_CAP ? path+count-4 : 0;
+  if(ext && (re2_win_equal_ci(ext,".rdt")||re2_win_equal_ci(ext,".sap"))){
+   char full[RE2_WIN_PATH_CAP];
+   U n=GetFullPathNameA(path,sizeof full,full,0),i=0;
+   if(n>windows_root_len&&n<sizeof full) {
+    for(;i<windows_root_len;++i)
+     if(room_char((unsigned char)full[i])!=room_char((unsigned char)windows_root[i]))break;
+    if(i==windows_root_len){
+     windows_room_lock();
+     U now=GetTickCount();
+     re2_room_observe(&windows_route,windows_rooms,sizeof windows_rooms/sizeof *windows_rooms,
+                      windows_actor,full+i,now);
+     windows_room_unlock();
+    }
+   }
+  }
+ }
+ SetLastError(err);
+ return result;
+}
+static I windows_install_room_route(const char *root,U length,I claire){
+ P mod=GetModuleHandleA("kernel32.dll");
+ P live=mod?GetProcAddress(mod,"CreateFileA"):0;
+ const U slot=0x51e0ac;
+ if(!length||length>=sizeof windows_root||!live||
+    !writer_readable(slot,sizeof(P),0x400000)||*(P volatile*)slot!=live)return 0;
+ for(U i=0;i<length;++i)windows_root[i]=root[i];
+ windows_root[length]=0;
+ windows_root_len=length;
+ windows_actor=(unsigned)claire;
+ windows_file_open=(Re2FileOpen)live;
+ SlotHook hook={0,(P)windows_room_open};
+ return set_hooks((P*)slot,&hook,1);
+}
+static I release_plain_path(const char*path,I directory){
+ U a=GetFileAttributesA(path);
+ return a!=0xffffffffUL && !(a&0x400) && !!(a&0x10)==!!directory;
+}
+static I release_save_route(void){
+ static I installed;
+ if(installed)return 1;
+ char p[RE2_WIN_PATH_CAP], data[sizeof(RE2_WIN_MARKER_DATA)-1];
+ U n=GetModuleFileNameA(0,p,sizeof p);
+ I claire=0;
+ U d=re2_win_game_dir(p,n,&claire);
+ if(!d||d+sizeof(RE2_WIN_MARKER)>=sizeof p||d+sizeof(RE2_WIN_SAVE_DIR)+1>=sizeof p)return 0;
+ /* Reject directory junctions/symlinks on the entire isolated path. */
+ for(U j=3;j<d;++j)if(p[j]=='\\'){
+  p[j]=0;
+  I valid=release_plain_path(p,1);
+  p[j]='\\';
+  if(!valid)return 0;
+ }
+ const char marker[]=RE2_WIN_MARKER;
+ for(U j=0;j<sizeof marker;++j)p[d+j]=marker[j];
+ if(!release_plain_path(p,0)||!exact_file(p,data,sizeof data))return 0;
+ const char signature[]=RE2_WIN_MARKER_DATA;
+ for(U j=0;j<sizeof data;++j)if(data[j]!=signature[j])return 0;
+ const char save[]=RE2_WIN_SAVE_DIR;
+ for(U j=0;j<sizeof save;++j)p[d+j]=save[j];
+ /* The launcher creates this in the isolated copy before launch. */
+ if(!release_plain_path(p,1))return 0;
+ n=d+sizeof save-1;p[n++]='\\';p[n]=0;
+
+ const U image=0x400000,label=0x545bb0;
+ const unsigned char reference[]={0x68,0xb0,0x5b,0x54,0,0x52,0xff,0x15,0,0xe0,0x51,0};
+ U site=claire?0x4e0be2:0x4e0972, other=claire?0x4e0972:0x4e0be2;
+ U slot=claire?0x675940:0x6758d0;
+ if((U)GetModuleHandleA(0)!=image||
+    !writer_readable(site,sizeof reference,image)||!writer_equal(site,reference,sizeof reference)||
+    (writer_readable(other,sizeof reference,image)&&writer_equal(other,reference,sizeof reference))||
+    !writer_readable(label,10,image)||!writer_equal(label,(const unsigned char*)"Save Path",10)||
+    !writer_readable(slot,sizeof p,image))return 0;
+ U lp=0,bp=0,ignored=0;
+ if(!VirtualProtect((void*)label,10,4,&lp))return 0;
+ if(!VirtualProtect((void*)slot,n+1,4,&bp)){
+  VirtualProtect((void*)label,10,lp,&ignored);return 0;
+ }
+ for(U i=0;i<=n;++i)((volatile unsigned char*)slot)[i]=(unsigned char)p[i];
+ for(U i=0;i<10;++i)((volatile unsigned char*)label)[i]=(unsigned char)"ZH Save P"[i];
+ I a=VirtualProtect((void*)label,10,lp,&ignored);
+ I b=VirtualProtect((void*)slot,n+1,bp,&ignored);
+ if(!a||!b)return 0;
+ if(!windows_install_room_route(p,d,claire))
+  OutputDebugStringA("RE2-BANK original room observer unavailable");
+ installed=1;
+ return 1;
+}
+#endif
 Obj * WIN qa_Direct3DCreate9(U sdk) {
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+ if(!release_save_route())ExitProcess(45);
+#endif
+#if defined(RE2_NATIVE_DDRAW_TEST) && defined(RE2_SAVE_ROUTE_WITNESS)
+ save_route_witness();
+ save_route_redirect();
+#endif
+#ifdef RE2_DESC_TRACE
+ trace_flow(7,0,sdk);
+#endif
+#ifdef RE2_NATIVE_DDRAW_PATH
+ install_ddraw_dpu();
+#endif
  qa_save_ui_enable();
  qa_item_marker();
  check_desc();
@@ -2171,6 +2844,10 @@ Obj * WIN qa_Direct3DCreate9(U sdk) {
  Factory f=module?(Factory)GetProcAddress(module,"Direct3DCreate9"):0;
  if(!f || (P)f==(P)qa_Direct3DCreate9)return 0;
  Obj *o=f(sdk);
+#ifdef RE2_DESC_TRACE
+ if(o)trace_flow(8,o,!real_create?1:o->vt[16]==(P)real_create?2:o->vt[16]==(P)qa_create?3:4);
+ else trace_flow(8,0,0);
+#endif
  if(o && (!real_create || o->vt[16]==(P)real_create)) {
   if(!real_create) {
    ready=1;

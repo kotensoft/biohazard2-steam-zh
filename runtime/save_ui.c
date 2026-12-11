@@ -1,3 +1,6 @@
+#if defined(RE2_NATIVE_DDRAW_TEST) || defined(RE2_WINDOWS_RELEASE_RUNTIME)
+#define RE2_NATIVE_DDRAW_PATH
+#endif
 /* Claire and Leon local QA: private display-only localization for three exact labels.
  * This is deliberately tied to the verified QA executable and not a release. */
 typedef void *H;
@@ -86,11 +89,18 @@ static const Place places[]={
  {16,5,{140,120,142,64,143,144,129,64,129,64,131,122,129,91,131,139},{35686,32626,12288,22823,21381}},
  {16,6,{140,120,142,64,143,144,129,64,129,64,145,210,141,135,142,186},{35686,32626,12288,31561,20505,23460}},
 };
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+#include "windows-save-name.h"
+#endif
 typedef struct {U n;W text[32];} DisplayName;
 static I save_display_name(const char*s,U n,DisplayName*out){
  static const B jp[2][6]={{131,140,131,73,131,147},{131,78,131,140,131,65}};
  static const W words[2][3]={{0x91cc,0x6602,0},{0x514b,0x83b1,0x5c14}};
  const B*p=(const B*)s;
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+ Re2SaveNameSuffix suffix=re2_save_name_suffix(p,n);
+ n=suffix.stem;
+#endif
  if(!p||n<14||n>66||n%2)return 0;
  I role=eq(p,jp[0],6)?0:eq(p,jp[1],6)?1:-1;
  if(role<0)return 0;
@@ -107,7 +117,7 @@ static I save_display_name(const char*s,U n,DisplayName*out){
   out->text[z++]=second?0xff22:0xff21;out->text[z++]=0xff3f;
   out->text[z++]=0xff10+(p[q+3]-0x4f);out->text[z++]=0xff10+(p[q+5]-0x4f);out->text[z++]=0xff3f;
   out->text[z++]=0x7b2c;out->text[z++]=second?0x4e8c:0x4e00;out->text[z++]=0x7bc7;
-  out->n=z;return 1;
+  goto save_complete;
  }
  // Native route numeral (if present) and exact two-digit save number.
  if(n-i>=2&&p[i]==0x82&&p[i+1]>=0x50&&p[i+1]<=0x51){
@@ -126,9 +136,18 @@ static I save_display_name(const char*s,U n,DisplayName*out){
   if(n-i!=a->n||!eq(p+i,a->jp,a->n))continue;
   if(z+a->count>23)return 0;
   for(U k=0;k<a->count;++k)out->text[z++]=a->zh[k];
-  out->n=z;return 1;
+  goto save_complete;
  }
  return 0;
+save_complete:
+#ifdef RE2_WINDOWS_RELEASE_RUNTIME
+ if(suffix.digits){
+  if(z+1+suffix.digits>32)return 0;
+  out->text[z++]=0xff3f;
+  for(U j=0;j<suffix.digits;++j)out->text[z++]=0xff10+(p[n+1+j]-'0');
+ }
+#endif
+ out->n=z;return 1;
 }
 static H choose_display(H dc,const DisplayName *a){
  W dots[32];
@@ -162,13 +181,41 @@ static const struct {U n,count; B jp[22]; W zh[6]; const char* mark;} empty_foot
  {8,3,{0x83,0x74,0x83,0x48,0x83,0x8b,0x83,0x5f},{0x6587,0x4ef6,0x5939},"RE2-EMPTY-ZH folder"},
  {22,6,{0x83,0x8d,0x81,0x5b,0x83,0x68,0x89,0xe6,0x96,0xca,0x82,0xa9,0x82,0xe7,0x94,0xb2,0x82,0xaf,0x82,0xdc,0x82,0xb7},{0x9000,0x51fa,0x8bfb,0x6863,0x754c,0x9762},"RE2-EMPTY-ZH exit"},
 };
+#if defined(RE2_DESC_TRACE) && defined(RE2_NATIVE_DDRAW_PATH)
+IMP H WIN CreateFileA(const char*,U,U,H,U,U,H);
+IMP I WIN WriteFile(H,const void*,U,U*,H);
+IMP I WIN CloseHandle(H);
+static void trace_exact_read_footer(I x,I y,U flags,const Rect*r,const char*s,U n,const I*dx,U ret){
+ static U emitted;
+ if(emitted>=6||!s||n!=empty_footer_labels[1].n||!eq((const B*)s,empty_footer_labels[1].jp,n))return;
+ ++emitted;
+ U v[]={x,y,flags,r?(U)r->l:0,r?(U)r->t:0,r?(U)r->r:0,r?(U)r->b:0,!!dx,ret,main_return,shadow_return,qa_save_screen_frame};
+ char data[sizeof v/sizeof v[0]*9+2];U written=0;
+ for(U i=0;i<sizeof v/sizeof v[0];++i){mark32(data+i*9,v[i]);data[i*9+8]=' ';}
+ data[sizeof data-2]='\r';data[sizeof data-1]='\n';
+ H f=CreateFileA("re2-known-footer.log",4,3,0,4,0x80,0);
+ if(f!=(H)-1){WriteFile(f,data,sizeof data,&written,0);CloseHandle(f);}
+}
+#endif
 static I draw_empty_footer(H dc,I x,I y,U flags,const Rect*r,const char*s,U n,const I*dx,U ret){
+#if defined(RE2_DESC_TRACE) && defined(RE2_NATIVE_DDRAW_PATH)
+ trace_exact_read_footer(x,y,flags,r,s,n,dx,ret);
+#endif
+ /* Native D3D9 can bypass the texture-upload marker. Exact stock
+  * footer bytes, GDI call sites and text rectangle still gate the substitution. */
+#ifndef RE2_NATIVE_DDRAW_PATH
  if(!qa_save_screen_frame||!s||!r||dx||flags!=4||y!=434||
+#else
+ if(!s||!r||dx||flags!=4||y!=434||
+#endif
     r->l!=32||r->r!=608||r->t!=434||r->b!=464||
     (ret!=main_return&&ret!=shadow_return))return 0;
  I shadow=(ret==shadow_return)?2:0;
  for(U j=0;j<sizeof empty_footer_labels/sizeof empty_footer_labels[0];++j){
-  if(n!=empty_footer_labels[j].n||x!=(640-(I)n*12)/2+shadow||
+  if(n!=empty_footer_labels[j].n||
+#ifndef RE2_NATIVE_DDRAW_PATH
+     x!=(640-(I)n*12)/2+shadow||
+#endif
      !eq((const B*)s,empty_footer_labels[j].jp,n))continue;
   DisplayName dn;
   dn.n=empty_footer_labels[j].count;
@@ -280,7 +327,15 @@ static I draw_write_reveal(H dc,I x,I y,U flags,const Rect*r,const char*s,U n,co
  if(!native_write_title||!r||dx||y!=100||flags!=4||
     r->l!=32||r->r!=608||r->t!=100||r->b!=130||(ret!=main_return&&ret!=shadow_return))return 0;
  I shadow=ret==shadow_return?2:0;
+#ifdef RE2_NATIVE_DDRAW_PATH
+ /* With native GDI the progressively measured stock prefix is not
+  * consistently n*12 pixels (in particular when native ANSI code pages
+  * differ). Keep the exact call sites, Save title, row and the authored
+  * CP932-prefix match; center the replacement by its own measured width. */
+ if(x<r->l||x>322)return 0;
+#else
  if(x!=(640-(I)n*12)/2+shadow)return 0;
+#endif
  DisplayName dn;I clear=reveal_clear_name(s,n,&dn);
  if(!clear&&!reveal_normal_name(s,n,&dn))return 0;
  H old=choose_display(dc,&dn);if(!old)return 0;
